@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "chromeballplus:item/360_bird_live_wallpaper"
+  }
+}

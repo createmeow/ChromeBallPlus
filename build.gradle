@@ -1,0 +1,51 @@
+plugins {
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
+}
+version = '1.0'
+group = 'com.createmeow.chromeballplus'
+archivesBaseName = 'chromeballplus'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'parchment', version: '2023.09.03-1.20.1'
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    copyIdeResources = true
+    runs {
+        client {
+        }
+        server {
+        }
+        // 核心：data运行配置（ForgeGradle会自动生成runData任务）
+        data {
+            workingDirectory project.file('run/data')
+            // 数据生成参数：指定模组ID、输出目录、已有资源目录
+            args '--mod', 'chromeballplus', '--all', 
+                 '--output', file('src/generated/resources/'), 
+                 '--existing', file('src/main/resources/')
+            source sourceSets.main
+        }
+        // 全局运行配置（对client/server/data都生效）
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                chromeballplus {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // 确保Java编译使用UTF-8编码
+}
+
+// 【已删除】手动定义的runData任务（和自动生成的冲突，无需手动创建）
